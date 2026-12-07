@@ -2,8 +2,8 @@
 
 > A concise map from this public repository to the engineering practices it demonstrates.
 
-Porunga's production runtime is on one VPS: a private hub (Hublot), two peer agents from
-different model families, nine scheduled organs, and separate agent memories. The
+Porunga's production runtime is on one VPS: two peer agents from different model families
+reached through Orca, nine scheduled organs, and separate agent memories. The
 workstation does not host Porunga runtime components, hooks, timers, or persistent state. This repository is a sanitized public mirror, not the
 deployment source. The live system's high-level boundary and timer inventory are in
 [Current Porunga architecture](architecture.md).
@@ -15,7 +15,7 @@ deployment source. The live system's high-level boundary and timer inventory are
 | **Context engineering** | HOT / WARM / COLD examples, path-scoped rules, and [AGENTS.md](../AGENTS.md) | Deliberate context selection and clear source-of-truth boundaries. The public files are examples; live memory and runtime wiring stay private. |
 | **VPS operations** | [Current architecture](architecture.md) | One execution host, nine observable timers, and a distinction between checked runtime state and files that merely exist in Git. |
 | **Retrieval engineering** | [Offline semantic-search showcase](../showcase/semantic-vault-search/) and [long-term memory](architecture.md#long-term-memory) | A runnable hybrid retrieval prototype with local embeddings, FTS5, Reciprocal Rank Fusion, and a refusal threshold. Production splits lookup: deterministic index + lexical search for the knowledge base, PostgreSQL + pgvector hybrid recall for dated memory. The demo is an educational artifact, not a live service. |
-| **Model orchestration** | [Architecture](architecture.md) and [BEST-PRACTICES.md](../BEST-PRACTICES.md) | A Router dispatching leased jobs to two peer agents (Claude and GPT lineages), a human approval gate on external actions, and engine routing that keeps the expensive model on orchestration while DeepSeek/Codex execute. Endpoints and credentials stay private. |
+| **Model orchestration** | [Architecture](architecture.md) and [BEST-PRACTICES.md](../BEST-PRACTICES.md) | Two peer agents (Claude and GPT lineages) that each delegate to their own workers, external actions kept with the operator, and engine routing that keeps the expensive model on orchestration while DeepSeek/Codex execute. Endpoints and credentials stay private. |
 | **Memory operations** | [Long-term memory](architecture.md#long-term-memory) | Ingestion, cheap-model extraction, provenance, supersession, a bounded nightly sweep, 14-day backups, and one MCP contract shared across harnesses. |
 | **Delivery engineering** | [jarvis-ship-check.py](../bin/jarvis-ship-check.py) and [jarvis-ship-template.py](../bin/jarvis-ship-template.py) | Evidence-based completion, observable vertical slices, and independent review before calling work ready. |
 | **LLM evaluation** | [tests/doctrine/](../tests/doctrine/) | Behavioural scenarios with weighted assertions, category aggregation, regression detection, and a CI gate. |
