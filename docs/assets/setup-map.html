@@ -31,12 +31,12 @@
 <main>
   <header>
     <h1>Porunga — current setup</h1>
-    <span class="date">november 2026</span>
+    <span class="date">december 2026</span>
   </header>
 
   <svg viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
     <title id="t">Porunga current setup</title>
-    <desc id="d">The operator reaches an always-on VPS through Hublot, Telegram or remote sessions. Scheduled systemd timers also run there. Hublot's Claude Router dispatches leased jobs to two peer agents, Jarvis (Claude) and Leo (Hermes, GPT lineage). Jarvis delegates execution to DeepSeek Flash with a Codex fallback. Code lives in a private GitHub repository, Jarvis memory in PostgreSQL with pgvector, doctrine in an Obsidian vault shared by both agents and mirrored nightly into Git.</desc>
+    <desc id="d">The operator reaches an always-on VPS through Orca desktop and mobile, Telegram or remote sessions. Scheduled systemd timers also run there. Orca sessions, bots, workers and automations reach two peer agents, Jarvis (Claude) and Leo (Hermes, GPT lineage); Telegram reaches Leo. Jarvis delegates execution to DeepSeek Flash with a Codex fallback. Code lives in a private GitHub repository, Jarvis memory in PostgreSQL with pgvector, doctrine in an Obsidian vault shared by both agents and mirrored nightly into Git.</desc>
     <defs>
       <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
         <path d="M0 0 L10 5 L0 10 z" fill="#111"/>
@@ -83,27 +83,27 @@
 
     <!-- row 1 arrows -->
     <line class="ln" x1="330" y1="105" x2="446" y2="105" marker-end="url(#a)"/>
-    <text class="lbl" x="388" y="86" text-anchor="middle">Hublot · Telegram</text>
+    <text class="lbl" x="388" y="86" text-anchor="middle">Orca · Telegram</text>
     <text class="lbl" x="388" y="124" text-anchor="middle">remote sessions</text>
     <line class="ln" x1="850" y1="105" x2="754" y2="105" marker-end="url(#a)"/>
 
-    <!-- ===== Row 2: Hublot ===== -->
+    <!-- ===== Row 2: Orca ===== -->
     <line class="ln" x1="600" y1="180" x2="600" y2="216" marker-end="url(#a)"/>
     <rect class="box" x="330" y="220" width="540" height="70" rx="8"/>
     <g transform="translate(378,255)">
-      <circle r="21" class="ic" stroke-width="3"/>
-      <circle r="13" fill="#d8ecff" stroke="#111" stroke-width="1.6"/>
-      <g fill="#111"><circle cx="0" cy="-17" r="1.8"/><circle cx="17" cy="0" r="1.8"/><circle cx="0" cy="17" r="1.8"/><circle cx="-17" cy="0" r="1.8"/></g>
+      <rect x="-22" y="-16" width="44" height="30" rx="4" fill="#d8ecff" stroke="#111" stroke-width="1.6"/>
+      <path d="M-8 18 h16" stroke="#111" stroke-width="1.6"/>
+      <path d="M-13 -6 l6 5 l-6 5 M-2 4 h10" stroke="#111" stroke-width="1.6" fill="none"/>
     </g>
-    <text class="t" x="625" y="250" text-anchor="middle">Hublot — Claude Router</text>
-    <text class="s" x="625" y="272" text-anchor="middle">Private hub · leased jobs · human approval gate on external actions</text>
+    <text class="t" x="625" y="250" text-anchor="middle">Orca — operator access</text>
+    <text class="s" x="625" y="272" text-anchor="middle">Desktop · mobile · bots · workers · automations · Telegram to Leo</text>
 
     <!-- split -->
     <path class="ln" d="M600 290 V312"/>
     <path class="ln" d="M600 312 H990 V346" marker-end="url(#a)"/>
     <line class="ln" x1="600" y1="312" x2="600" y2="346" marker-end="url(#a)"/>
-    <text class="it" x="612" y="333">dispatches</text>
-    <text class="it" x="1002" y="333">dispatches</text>
+    <text class="it" x="612" y="333">sessions</text>
+    <text class="it" x="1002" y="333">sessions · Telegram</text>
 
     <!-- ===== Row 3 ===== -->
     <!-- Engines -->
@@ -133,7 +133,7 @@
     <line class="ln" x1="450" y1="400" x2="354" y2="400" marker-end="url(#a)"/>
     <text class="it" x="400" y="390" text-anchor="middle">delegates</text>
     <line class="ln dash" x1="754" y1="400" x2="846" y2="400" marker-start="url(#a)" marker-end="url(#a)"/>
-    <text class="it" x="800" y="390" text-anchor="middle">2nd opinion</text>
+    <text class="it" x="800" y="390" text-anchor="middle">local consult</text>
 
     <!-- vertical dashed -->
     <line class="ln dash" x1="205" y1="452" x2="205" y2="526" marker-end="url(#a)"/>

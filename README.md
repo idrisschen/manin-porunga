@@ -44,8 +44,9 @@
 The interesting part of a personal AI system is **where it runs, who decides, which model
 does the work, and which source wins when copies disagree**. Porunga runs on one VPS:
 
-- **Hublot**, a private PWA hub, is where the operator talks to the agents. A Claude Router
-  answers or dispatches leased jobs; every external action goes through a human approval gate.
+- **Orca** is where the operator talks to the agents: desktop and mobile clients drive agent
+  sessions, bots, workers and automations on the VPS. Telegram remains the operator's channel to
+  Leo; Jarvis consults Leo locally and through the shared vault. Third-party actions stay with the operator.
 - **Two peer majordomos** share the host under separate identities — Jarvis (Claude lineage)
   and Leo (GPT lineage, Hermes agent) — with separate memories, so either can challenge the other.
 - **Claude orchestrates, it does not execute.** Routines, delegated tasks and code sessions run on
@@ -62,7 +63,7 @@ they are never an authority for code or doctrine.
 See the [current architecture, engine routing and timer inventory](docs/architecture.md) (verified 2026-11-15).
 
 <p align="center">
-  <a href="docs/assets/setup-map.html"><img src="docs/assets/setup-map.png" alt="Porunga architecture: operator clients reach the Hublot hub on the sole VPS; a Claude Router dispatches jobs to Jarvis and Leo; execution runs on DeepSeek with Codex fallback; nine timers report to Discord; private Git and vault remain the sources of truth; this public repository is not deployed." width="100%" /></a>
+  <a href="docs/assets/setup-map.html"><img src="docs/assets/setup-map.png" alt="Porunga architecture: the operator reaches Jarvis and Leo on the sole VPS through Orca, and Leo also through Telegram; execution runs on DeepSeek with Codex fallback; nine timers report to Discord; private Git and vault remain the sources of truth; this public repository is not deployed." width="100%" /></a>
 </p>
 
 ## What this demonstrates (engineering)
@@ -74,7 +75,7 @@ See the [current architecture, engine routing and timer inventory](docs/architec
 |---|---|
 | Tiered **HOT / WARM / COLD** memory + **path-scoped rules** + **cross-harness bridges** ([`AGENTS.md`](./AGENTS.md)) | **Context engineering** — managing token budget deliberately instead of dumping everything in. The public mirror shows portable doctrine and examples; private runtime wiring stays private. |
 | **Offline retrieval demo** ([`showcase/semantic-vault-search/`](./showcase/semantic-vault-search/)) | **Retrieval / RAG** — a runnable hybrid retrieval prototype. In production, knowledge lookup uses structured indexes and lexical search, and agent memory is recalled from PostgreSQL + pgvector with a local multilingual embedding model; the demo itself is not deployed. |
-| Hublot hub, leased workers, two peer agents from different model families ([architecture](docs/architecture.md)) | **Multi-agent orchestration** — a Router dispatches jobs under leases, agents keep separate identities and memories, irreversible calls get a cross-family second opinion, and external actions require human approval. |
+| Two peer agents from different model families, each leading its own workers ([architecture](docs/architecture.md)) | **Multi-agent orchestration** — agents keep separate identities and memories, delegate execution to their own workers, irreversible calls get a cross-family second opinion, and external actions stay with the operator. |
 | Engine routing: Claude orchestrates, DeepSeek executes, Codex on quota | **LLM cost engineering** — the expensive model only frames, reviews and replies; execution is routed through quota gates with a single, logged fallback and no silent escalation. |
 | **Notable Delivery Contract** ([`bin/jarvis-ship-check.py`](./bin/jarvis-ship-check.py)) | **Delivery engineering & QA** — moving beyond "it compiles": pre-code hypothesis audits, vertical observable slices with verifiable E2E proof, and independent review in fresh context before calling a feature "ready". |
 | Doctrine evaluation harness ([`tests/doctrine/`](./tests/doctrine)) | **LLM evaluation** — assistant behaviour tested against 14 scenarios across 6 categories, not assumed correct: weighted scoring, category aggregation, **regression detection vs previous run**, non-zero exit gating CI. |
@@ -91,8 +92,8 @@ See the [current architecture, engine routing and timer inventory](docs/architec
 
 | Layer | Location | Responsibility |
 |---|---|---|
-| Porunga runtime | **VPS — sole execution host** | Hublot hub and relays, both agents' workers, scheduled organs, memory databases, isolated agent browsers. |
-| Operator access | Hublot PWA, private Telegram DM, Claude remote sessions, Discord | Talks to the Router, approves external actions, reads organ verdicts. |
+| Porunga runtime | **VPS — sole execution host** | Orca agent runtime, both agents, scheduled organs, memory databases, isolated agent browsers. |
+| Operator access | Orca desktop and mobile, private Telegram DM to Leo, Claude remote sessions, Discord | Talks to the agents, decides external actions, reads organ verdicts. |
 | Workstation | Interactive client | Vault editing, computer use, IDE; hosts no Porunga timer, background organ, or persistent store. |
 | Private canon | Private Git repository and knowledge base | Holds production code, configuration, doctrine, and private data. |
 | Long-term memory | PostgreSQL + pgvector on the host | Dated facts, decisions, preferences, and episodes recalled by the agent; never exported to this repository. |
@@ -125,8 +126,8 @@ network details, and private paths are omitted from this repository.
   `jarvis-memory-guard.sh` limits memory bloat, and `jarvis-context-watch.sh` warns before "dumb zone" sessions.
 - **Tested doctrine** — the assistant's policy rules live in `tests/doctrine/` as scenarios;
   the rules are *tested in CI*, not just written.
-- **Operator hub with an approval gate** — Hublot: one thread for the operator and both agents,
-  leased jobs, owner-only Telegram bridge, and no third-party action without a human-approved draft.
+- **Operator access through Orca** — desktop and mobile clients, bots, workers and automations;
+  Telegram stays the operator's channel to Leo, and no third-party action leaves without the operator.
 - **Engine routing** — Claude for orchestration only; DeepSeek Flash by default, Codex once on
   HTTP 402/429, postponed rather than escalated when every gate is closed.
 - **VPS runtime** — scheduled Porunga work runs on the VPS through **nine systemd user timers**

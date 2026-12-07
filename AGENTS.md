@@ -7,7 +7,8 @@ working in this repository, conforming to the [agents.md](https://agents.md) sta
 
 **Manin Porunga** is the curated public mirror of **Porunga**, the personal AI agent
 control room created by Idriss Bhugeloo (Manin Studio). The production runtime is on one
-VPS, which hosts the Hublot hub and two peer agents (Jarvis, Claude lineage; Leo, GPT lineage).
+VPS, which hosts two peer agents (Jarvis, Claude lineage; Leo, GPT lineage) that the operator
+reaches through Orca.
 Claude orchestrates; execution runs on DeepSeek with a Codex fallback. No Porunga runtime
 component or background automation runs on the workstation.
 

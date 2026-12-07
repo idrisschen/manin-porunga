@@ -1,15 +1,15 @@
 # Current Porunga architecture
 
 > **Verified 2026-11-15** against the live scheduler and service manager, not against
-> source files. Porunga runs on one VPS, its only execution host. The public-facing
-> term in this repository is **VPS**; provider, host identity, addresses, ports,
-> private paths, and credentials are omitted.
+> source files; operator access updated 2026-12-07. Porunga runs on one VPS, its only
+> execution host. The public-facing term in this repository is **VPS**; provider, host
+> identity, addresses, ports, private paths, and credentials are omitted.
 
 ## What changed since the 2026-11-01 snapshot
 
 | Area | Before | Now |
 |---|---|---|
-| Operator entry point | Remote terminal sessions | **Hublot**, a private PWA thread shared by the operator and both agents, plus a private Telegram DM bridged to the same conversation |
+| Operator entry point | Remote terminal sessions | **Orca** desktop and mobile clients (agent sessions, bots, workers, automations), plus a private Telegram DM to Leo |
 | Agents | One assistant on the VPS | **Two peer majordomos** on the same VPS with separate identities: Jarvis (Claude lineage) and Leo (GPT lineage, Hermes agent) |
 | Execution engines | Claude ran scheduled work | **Claude orchestrates only.** Execution runs on DeepSeek Flash, falls back to Codex on quota exhaustion, never silently back to Claude |
 | Notifications | Telegram | **Discord**, one channel per organ (brief, production health, runtime watchdog) |
@@ -21,7 +21,7 @@
 ```mermaid
 flowchart LR
   subgraph Operator["Operator access"]
-    PWA["Hublot PWA<br/>(private network)"]
+    Orca["Orca desktop · mobile"]
     TG["Private Telegram DM"]
     RC["Claude remote sessions"]
     Mac["Workstation<br/>interactive only"]
@@ -29,14 +29,10 @@ flowchart LR
 
   subgraph VPS["VPS · sole Porunga runtime"]
     direction TB
-    subgraph Hub["Hublot hub"]
-      Thread["Thread · tasks · missions<br/>approvals gate"]
-      Router["Router<br/>(Claude, replies + dispatch)"]
-      Relays["Relays<br/>GitHub · Mail/Calendar · Todoist · Telegram"]
-    end
+    OrcaRT["Orca runtime<br/>sessions · bots · workers · automations"]
     subgraph Agents["Peer majordomos (separate identities)"]
-      Jarvis["Jarvis worker<br/>Claude lineage"]
-      Leo["Leo worker<br/>GPT lineage · Hermes"]
+      Jarvis["Jarvis<br/>Claude lineage"]
+      Leo["Leo<br/>GPT lineage · Hermes"]
     end
     Engines["Execution engines<br/>DeepSeek Flash → Codex on quota"]
     Timers["9 systemd user timers"]
@@ -52,14 +48,13 @@ flowchart LR
     Vault["Knowledge vault<br/>(synced, shared by both agents)"]
   end
 
-  PWA --> Thread
-  TG --> Relays
+  Orca --> OrcaRT
+  OrcaRT --> Jarvis
+  OrcaRT --> Leo
+  TG --> Leo
   RC --> Jarvis
   Mac -. "edits vault, drives computer use" .-> Vault
-  Relays --> Thread
-  Thread --> Router
-  Router -->|"leased jobs"| Jarvis
-  Router -->|"leased jobs"| Leo
+  Jarvis -. "local consult · shared vault" .-> Leo
   Jarvis --> Engines
   Jarvis <--> JMem
   Leo <--> LMem
@@ -74,25 +69,20 @@ flowchart LR
 A static rendering of the same map lives in [`assets/setup-map.html`](assets/setup-map.html)
 ([PNG](assets/setup-map.png)).
 
-## Hublot — the operator hub
+## Operator access
 
-Hublot is a private, self-hosted PWA (Node 22, PostgreSQL, no front-end build) that
-replaces ad-hoc terminals as the main way to talk to the agents.
+- **Orca.** The operator talks to Jarvis and Leo through Orca, a multi-agent IDE:
+  desktop and mobile clients drive agent sessions, bots, workers, and automations whose
+  runtime is on the VPS. Code work runs in workers on their own worktrees.
+- **Telegram.** A private Telegram DM remains the operator's channel to Leo.
+- **Between agents.** Jarvis consults Leo locally through a command-line call and the
+  shared knowledge vault; there is no relay between them.
+- **External actions.** Third-party messages, pushes, deployments, and deletions stay
+  with the operator under the agents' doctrine.
 
-- **One thread, three participants.** The operator, Jarvis, and Leo post in the same
-  feed. A Telegram DM is bridged into the same conversation, restricted to the owner's
-  account; replies are queued in an outbox and only marked sent after delivery.
-- **Router.** Incoming messages are answered or dispatched by a Router running on a
-  mid-size Claude model. Messages sent while a turn is running are batched into one job.
-- **Leased workers.** Each agent runs a worker that claims jobs under a lease; an
-  expired lease is re-issued with a new token, so a stale worker cannot complete it.
-- **Approval gate.** Agents never contact third parties directly: every external action
-  tool requires a successful `claim_approval` on a human-approved draft.
-- **Code sessions.** Each session starts from a fresh worktree off `origin`. Personal
-  repositories are pushed and merged automatically; client and company repositories
-  get a pushed branch and an open PR, and the merge stays with the operator.
-- **Relays.** GitHub, mail/calendar, Todoist, and Telegram events enter through relays
-  that filter on a proven sender before creating anything.
+**History.** A private PWA hub, Hublot, used to carry a shared thread, a Claude Router,
+leased workers, relays, and approval cards. It was retired on 2026-12-06 with its
+services, database, and watchdog.
 
 ## Engine routing
 
@@ -124,10 +114,9 @@ Nine systemd user timers were active on the VPS during the 2026-11-15 check:
 | Runtime watchdog | daily 04:45 | deterministic, no LLM | Discord, watchdog channel |
 | RAM guard | every 10 min | deterministic | restarts, Discord on host pressure |
 | Memory sync to Git archive | daily 19:30 | deterministic | private Git commit |
-| Hublot watchdog | every 15 min | deterministic | Discord alert on stalled jobs or relays |
 | Daily content render | daily 23:00 | headless Claude Code — known exception to the engine policy, pending migration | shared folder |
 
-The last two belong to sibling projects; they are listed so the runtime inventory
+The last one belongs to a sibling project; it is listed so the runtime inventory
 stays honest.
 
 Every organ has a reader of its verdict — success, failure, absence, or delay. An
@@ -137,9 +126,8 @@ organ without a reader must report each failure itself; silent failure is not al
 
 | Service | Role |
 |---|---|
-| Hublot server, Jarvis worker, Leo worker | Hub, job queue, and the two agents' executors |
-| Hublot relays (GitHub, mail/calendar, Telegram, Todoist) | Inbound events, sender-filtered |
-| PostgreSQL 17 + pgvector | Jarvis long-term memory (Hublot keeps its own PostgreSQL database) |
+| Orca remote runtime | Agent sessions, bots, workers, and automations driven from Orca desktop and mobile |
+| PostgreSQL 17 + pgvector | Jarvis long-term memory |
 | Local embedding service | Multilingual embeddings on CPU for memory recall |
 | Leo memory service | Leo's own memory; no shared bank with Jarvis |
 | Hermes gateway | Leo's messaging integration |
@@ -185,7 +173,6 @@ not a single memory bank.
 | Production code, deployment configuration, doctrine archive | Private Porunga Git repository |
 | Doctrine editing and project knowledge | Private knowledge vault (mirrored nightly into Git) |
 | Production execution and scheduled work | VPS |
-| Agent coordination state | Hublot database |
 | Episodic memory | Jarvis memory database — explicitly non-canonical |
 | Selected machine-generated reports | Local artefacts and private Discord channels; never the code or doctrine authority |
 | Public examples, documentation, and eval fixtures | This repository |
